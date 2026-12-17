@@ -80,7 +80,7 @@ function App(){
  const kind=d?kindOf(d.current.weather_code,d.current.is_day):null
  const engine=useMemo(()=>new AudioEngine(),[])
  useEffect(()=>{engine.setKind(kind)
- if(import.meta.env.DEV||location.search.includes('debug'))Object.assign(window,{__ambienceLevels:()=>engine.levels(),__ambienceWanted:()=>kind?Object.keys(mixFor(kind)):[],__wx:()=>places.map(p=>{const c=data[id(p)]?.current;return c?kindOf(c.weather_code,c.is_day):undefined})})},[engine,kind,places,data])
+ if(import.meta.env.DEV||location.search.includes('debug'))Object.assign(window,{__ambienceLevels:()=>engine.levels(),__ambienceRaw:()=>engine.raw(),__ambienceWanted:()=>kind?Object.keys(mixFor(kind)):[],__wx:()=>places.map(p=>{const c=data[id(p)]?.current;return c?kindOf(c.weather_code,c.is_day):undefined})})},[engine,kind,places,data])
  function choose(p:Place){mode(true);select(p)}
  return <><Ambience kind={kind} onThunder={t=>engine.thunder(t)}/><header><div className="wrap bar"><div className="brand"><Wind/>DarkWeather</div>
  <nav>{['Việt Nam','Thế giới'].map((s,i)=><button key={s} aria-pressed={world===!!i} onClick={()=>i?choose(fav[0]||defaults[0]):(mode(false),select(vn[0]))}>{s}</button>)}</nav>

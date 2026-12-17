@@ -2,7 +2,9 @@ import type {Kind} from './kind'
 import {FILES, mixFor, type Track} from './mix'
 
 type FileTrack = Exclude<Track, 'wind'>
-const FADE_MS = 2000
+type Loop = {el: HTMLAudioElement; gain: GainNode; stop?: number}
+const FADE_S = 2
+const GESTURES = ['click', 'keydown', 'touchend'] as const
 
 /** Brown noise, which sounds like distant wind or rumble rather than hiss. */
 function brownNoise(ac: AudioContext, seconds: number, gain: number) {
@@ -14,17 +16,22 @@ function brownNoise(ac: AudioContext, seconds: number, gain: number) {
 
 /**
  * Ambient soundscape: CC0 loops plus synthesized wind and thunder.
+ * Every loop is mixed through a Web Audio gain (iOS ignores HTMLMediaElement.volume).
  * Files load lazily (only when enabled, only the tracks the current kind needs).
  * Keeps playing when the tab is hidden, by design.
  */
 export class AudioEngine {
   private on = false
   private kind: Kind | null = null
-  private els: Partial<Record<FileTrack, HTMLAudioElement & {fade?: number}>> = {}
+  private loops: Partial<Record<FileTrack, Loop>> = {}
   private broken = new Set<FileTrack>()
   private ac?: AudioContext
   private master?: GainNode
   private windGain?: GainNode
+  private readonly unlock = () => { // retry on every gesture: mobile browsers only unlock audio inside one
+    this.ac?.resume().catch(() => {})
+    this.apply()
+  }
 
   get enabled() { return this.on }
 
@@ -32,6 +39,7 @@ export class AudioEngine {
 
   setEnabled(on: boolean) {
     this.on = on
+    for (const g of GESTURES) on ? addEventListener(g, this.unlock, true) : removeEventListener(g, this.unlock, true)
     if (on) { this.initContext(); this.ac?.resume().catch(() => {}) }
     this.apply()
   }
@@ -49,8 +57,9 @@ export class AudioEngine {
   }
 
   dispose() {
-    for (const el of Object.values(this.els)) { el.pause(); el.removeAttribute('src'); el.load() }
-    this.els = {}
+    this.setEnabled(false)
+    for (const l of Object.values(this.loops)) { clearTimeout(l.stop); l.el.pause(); l.el.removeAttribute('src'); l.el.load() }
+    this.loops = {}
     this.ac?.close().catch(() => {})
     this.ac = undefined
   }
@@ -69,37 +78,38 @@ export class AudioEngine {
   }
 
   private apply() {
+    const ac = this.ac
     const mix = this.on && this.kind ? mixFor(this.kind) : {}
+    if (!ac) return
     for (const t of Object.keys(FILES) as FileTrack[]) {
       const v = mix[t] ?? 0
-      if (v > 0 && !this.els[t] && !this.broken.has(t)) this.els[t] = this.load(t)
-      const el = this.els[t]
-      if (!el) continue
-      if (v > 0 && el.paused) el.play().catch(() => {})
-      this.fade(el, v)
+      if (v > 0 && !this.loops[t] && !this.broken.has(t)) this.loops[t] = this.load(ac, t)
+      const l = this.loops[t]
+      if (!l) continue
+      clearTimeout(l.stop)
+      l.gain.gain.setTargetAtTime(v, ac.currentTime, FADE_S / 3)
+      if (v > 0) { if (l.el.paused) l.el.play().catch(() => {}) }
+      else l.stop = window.setTimeout(() => l.el.pause(), FADE_S * 1000 + 200)
     }
-    if (this.ac && this.windGain) this.windGain.gain.setTargetAtTime((mix.wind ?? 0) * 0.6, this.ac.currentTime, 0.8)
+    this.windGain?.gain.setTargetAtTime((mix.wind ?? 0) * 0.6, ac.currentTime, 0.8)
   }
 
-  private load(t: FileTrack) {
-    const el = new Audio(FILES[t]) as HTMLAudioElement & {fade?: number}
-    el.loop = true; el.volume = 0; el.dataset.track = t
-    el.addEventListener('error', () => { this.broken.add(t); el.pause(); delete this.els[t] })
-    return el
+  private load(ac: AudioContext, t: FileTrack): Loop {
+    const el = new Audio(FILES[t])
+    el.loop = true
+    const gain = ac.createGain(); gain.gain.value = 0
+    ac.createMediaElementSource(el).connect(gain).connect(this.master!)
+    el.addEventListener('error', () => { this.broken.add(t); el.pause(); delete this.loops[t] })
+    return {el, gain}
   }
 
-  private fade(el: HTMLAudioElement & {fade?: number}, to: number) {
-    clearInterval(el.fade)
-    const from = el.volume, t0 = Date.now()
-    el.fade = window.setInterval(() => {
-      const k = Math.min(1, (Date.now() - t0) / FADE_MS)
-      el.volume = Math.max(0, Math.min(1, from + (to - from) * k))
-      if (k >= 1) { clearInterval(el.fade); if (to === 0) el.pause() }
-    }, 50)
-  }
-
-  /** Debug view for end-to-end checks: volume of each loaded track. */
+  /** Debug view for end-to-end checks: mix level of each loaded track. */
   levels(): Record<string, number> {
-    return Object.fromEntries(Object.entries(this.els).map(([t, el]) => [t, el.paused ? 0 : el.volume]))
+    return Object.fromEntries(Object.entries(this.loops).map(([t, l]) => [t, l.el.paused ? 0 : l.gain.gain.value]))
+  }
+
+  /** Debug view: gain and element volume per loaded track. */
+  raw(): Record<string, {gain: number; el: number}> {
+    return Object.fromEntries(Object.entries(this.loops).map(([t, l]) => [t, {gain: l.gain.gain.value, el: l.el.volume}]))
   }
 }

@@ -38,6 +38,7 @@ export function Ambience({kind, onThunder}: {kind: Kind | null; onThunder: (dela
     const resize = () => {
       const dpr = Math.min(devicePixelRatio || 1, 2)
       cv.width = Math.round(innerWidth * dpr); cv.height = Math.round(innerHeight * dpr)
+      cv.style.width = innerWidth + 'px'; cv.style.height = innerHeight + 'px' // 100vh != innerHeight on mobile
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     }
     const scan = () => { e.rects = [...document.querySelectorAll('.card,.panel,.week>div')].map(x => x.getBoundingClientRect()).filter(r => r.top > 60 && r.top < innerHeight) }

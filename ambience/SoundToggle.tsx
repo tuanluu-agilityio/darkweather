@@ -12,15 +12,17 @@ export function SoundToggle({engine}: {engine: AudioEngine}) {
     try { localStorage.setItem(PREF, v ? '1' : '0') } catch {}
   }
   useEffect(() => {
-    // browsers block sound until a gesture: if it was on last time, start on the first click anywhere
+    // browsers unlock sound only inside a click, tap or key press: if it was on last time, start on the first one
     if (stored() !== '1') return
-    const once = (e: PointerEvent) => {
-      removeEventListener('pointerdown', once)
-      if ((e.target as Element | null)?.closest?.('#sound')) return
+    const events = ['click', 'keydown'] as const
+    const off = () => events.forEach(n => removeEventListener(n, once))
+    const once = (e: Event) => {
+      off()
+      if ((e.target as Element | null)?.closest?.('#sound')) return // the button toggles by itself
       engine.setEnabled(true); set(true)
     }
-    addEventListener('pointerdown', once)
-    return () => removeEventListener('pointerdown', once)
+    events.forEach(n => addEventListener(n, once))
+    return off
   }, [engine])
   return <button id="sound" aria-pressed={on} title={on ? 'Tắt âm thanh' : 'Bật âm thanh'} onClick={() => change(!on)}>
     <span className="eq" aria-hidden><i/><i/><i/></span><span className="lbl">Âm thanh</span>
