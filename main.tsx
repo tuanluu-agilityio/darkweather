@@ -4,6 +4,7 @@ import {Wind,Search,Cloud,CloudSun,CloudMoon,Sun,Moon,CloudRain,CloudLightning,C
 import {motion} from 'motion/react'
 import {AreaChart,Area,ResponsiveContainer,YAxis,Tooltip} from 'recharts'
 import {kindOf,labelOf} from './ambience/kind'
+import {Ambience} from './ambience/Ambience'
 import {vn,defaults,useWeather,id,save,saved,artOf,type Forecast,type Place} from './weather'
 import '@fontsource/be-vietnam-pro/400.css'
 import '@fontsource/be-vietnam-pro/600.css'
@@ -73,8 +74,9 @@ function App(){
  const {data,failed,retry}=useWeather(places)
  const d=data[id(selected)]
  const temp=(n:number)=>Math.round(f?n*1.8+32:n)
+ const kind=d?kindOf(d.current.weather_code,d.current.is_day):null
  function choose(p:Place){mode(true);select(p)}
- return <><header><div className="wrap bar"><div className="brand"><Wind/>DarkWeather</div>
+ return <><Ambience kind={kind} onThunder={()=>{}}/><header><div className="wrap bar"><div className="brand"><Wind/>DarkWeather</div>
  <nav>{['Việt Nam','Thế giới'].map((s,i)=><button key={s} aria-pressed={world===!!i} onClick={()=>i?choose(fav[0]||defaults[0]):(mode(false),select(vn[0]))}>{s}</button>)}</nav>
  <Lookup choose={choose}/><div className="units">{['°C','°F'].map((s,i)=><button key={s} aria-pressed={f===!!i} onClick={()=>{unit(!!i);save('fahrenheit',!!i)}}>{s}</button>)}</div></div></header>
  <main className="wrap">

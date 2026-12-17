@@ -8,7 +8,8 @@ const assert=(ok,msg)=>{if(!ok){console.error('ASSERT FAILED: '+msg);process.exi
 // Review Focus 1: favorites saved by the old app have scene:3 and no art field
 await p.addInitScript(()=>{if(!sessionStorage.seeded){sessionStorage.seeded=1;localStorage.setItem('favorites',JSON.stringify([{name:'Tokyo',sub:'Nhật Bản',lat:35.68,lon:139.69,scene:3}]))}})
 p.on('requestfailed',r=>console.log(r.failure()))
-await p.goto(process.argv[2]||'http://localhost:4173')
+const base=process.argv[2]||'http://localhost:4173'
+await p.goto(base+'/?debug')
 await p.waitForSelector('.week')
 await p.waitForTimeout(700)
 await p.screenshot({path:'check-wide.png'})
@@ -19,10 +20,21 @@ await p.waitForTimeout(300)
 assert((await art(0)).includes('/scenes/world.webp'),'old saved favorite (scene:3) renders world art')
 await p.getByText('Việt Nam',{exact:true}).click()
 await p.waitForSelector('.week')
+// page scene follows the selected place
+assert(await p.locator('.ambience-bg > .on').count()===1,'one background tint is on')
+assert(await p.locator('canvas.ambience-fx').count()===1,'weather canvas present')
+// Review Focus 3: rapid switching leaves at most 2 live canvas layers
+for(let i=0;i<6;i++){await p.locator('.card').nth(i%3).click();await p.waitForTimeout(250)}
+await p.waitForTimeout(2000)
+assert(await p.evaluate(()=>window.__ambienceLayers())<=2,'rapid switching keeps <= 2 canvas layers')
 await p.locator('.card').nth(1).click()
 await p.getByText('°F').click()
 await p.getByText('Mưa',{exact:true}).click()
 await p.setViewportSize({width:390,height:844})
+await p.waitForTimeout(300)
+// Review Focus 5: canvas follows the viewport
+const cw=await p.evaluate(()=>{const c=document.querySelector('canvas.ambience-fx');return [c.width,Math.round(390*Math.min(devicePixelRatio,2))]})
+assert(cw[0]===cw[1],'canvas width follows viewport after resize '+cw)
 await p.screenshot({path:'check-phone.png',fullPage:true})
 console.log(await p.locator('body').innerText(),await p.evaluate(()=>document.body.scrollWidth))
 await p.locator('input').fill('Paris')
@@ -30,5 +42,13 @@ await p.locator('.menu button').first().click()
 await p.locator('.star').click()
 await p.waitForSelector('.week')
 console.log(await p.locator('h2').first().innerText())
+// Review Focus 2: no data for the selected place -> no scene, no crash
+const q=await b.newPage({viewport:{width:1000,height:800}})
+q.on('pageerror',e=>errors.push(e.message))
+await q.route('**/api.open-meteo.com/**',r=>r.abort())
+await q.goto(base+'/?debug');await q.waitForTimeout(1500)
+assert(await q.locator('.ambience-bg > .on').count()===0,'no tint while the selected place has no data')
+assert(await q.evaluate(()=>window.__ambienceLayers())===0,'no canvas layers without data')
+await q.close()
 assert(errors.length===0,'no page errors')
 }finally{await b.close()}

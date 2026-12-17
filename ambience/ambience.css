@@ -1,0 +1,13 @@
+/* Full-page weather (ported from proto/fx.css) */
+.ambience-bg{position:fixed;inset:0;z-index:-1;pointer-events:none}
+.ambience-bg>div{position:absolute;inset:0;opacity:0;transition:opacity 2s ease}
+.ambience-bg>.on{opacity:1}
+.bg-sunny{background:radial-gradient(circle at 88% -8%,#ffd27a88,#ff9d4733 22%,transparent 48%),linear-gradient(170deg,#1c4a72 0%,#123356 40%,#0a1d33 100%)}
+.bg-cloudy{background:radial-gradient(ellipse at 50% -20%,#7f93ab55,transparent 60%),linear-gradient(#1a2a3d,#0b1624)}
+.bg-rain{background:radial-gradient(ellipse at 40% -10%,#4c6a8a44,transparent 60%),linear-gradient(#0f2030,#050c15)}
+.bg-storm{background:radial-gradient(ellipse at 60% -10%,#5a4a8a44,transparent 60%),linear-gradient(#0d1424,#04070d)}
+.bg-fog{background:linear-gradient(#2a3644,#131c27)}
+.bg-night{background:radial-gradient(circle at 80% 8%,#c9d6ff22,transparent 25%),radial-gradient(ellipse at 30% 0,#3a2a7a55,transparent 60%),linear-gradient(#0a0f2a,#04060f)}
+.ambience-fx{position:fixed;inset:0;width:100vw;height:100vh;z-index:40;pointer-events:none}
+.ambience-flash{position:fixed;inset:0;z-index:41;pointer-events:none;background:#dfe8ff;opacity:0}
+@media(prefers-reduced-motion:reduce){.ambience-fx,.ambience-flash{display:none}}
