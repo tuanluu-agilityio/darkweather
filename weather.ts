@@ -1,13 +1,15 @@
 import {useState,useEffect} from 'react'
-export type Place={name:string,sub:string,lat:number,lon:number,scene:number}
+export type Art='danang'|'daklak'|'hcm'|'world'
+export type Place={name:string,sub:string,lat:number,lon:number,art?:Art}
+export const artOf=(p:Place):Art=>p.art??'world'
 export const vn:Place[]=[
-{name:'Đà Nẵng',sub:'',lat:16.067,lon:108.22,scene:0},
-{name:'Đắk Lắk',sub:'Buôn Ma Thuột',lat:12.667,lon:108.04,scene:1},
-{name:'TP. Hồ Chí Minh',sub:'',lat:10.78,lon:106.7,scene:2}]
+{name:'Đà Nẵng',sub:'',lat:16.067,lon:108.22,art:'danang'},
+{name:'Đắk Lắk',sub:'Buôn Ma Thuột',lat:12.667,lon:108.04,art:'daklak'},
+{name:'TP. Hồ Chí Minh',sub:'',lat:10.78,lon:106.7,art:'hcm'}]
 export const defaults:Place[]=[
-{name:'Tokyo',sub:'Nhật Bản',lat:35.68,lon:139.69,scene:3},
-{name:'London',sub:'Anh',lat:51.51,lon:-0.13,scene:3},
-{name:'New York',sub:'Hoa Kỳ',lat:40.71,lon:-74,scene:3}]
+{name:'Tokyo',sub:'Nhật Bản',lat:35.68,lon:139.69},
+{name:'London',sub:'Anh',lat:51.51,lon:-0.13},
+{name:'New York',sub:'Hoa Kỳ',lat:40.71,lon:-74}]
 export const id=(p:Place)=>p.lat+','+p.lon
 export function saved<T>(key:string,fallback:T):T{
  try{return JSON.parse(localStorage.getItem(key)??'null')??fallback}catch{return fallback}

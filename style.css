@@ -29,10 +29,7 @@ h2{font-size:clamp(21px,2vw,29px)}
 .card{position:relative;overflow:hidden;border-radius:22px;text-align:left;display:flex;align-items:start;padding:5%;aspect-ratio:1.42;min-width:0;text-shadow:0 2px 8px #00132a99;font-size:clamp(15px,1.4vw,22px);font-weight:600}
 .card[aria-pressed=true]{outline:3px solid #54f7d0;outline-offset:-3px}
 .art,.rain{position:absolute;inset:0}
-.art{background-image:url(/scenes.png);background-size:202% auto;background-position:0 12%;transition:transform .6s}
-.scene1 .art{background-position:100% 12%}
-.scene2 .art{background-position:0 89%}
-.scene3 .art{background-position:100% 89%}
+.art{background-size:cover;background-position:center;transition:transform .6s}
 .card:hover .art{transform:scale(1.04)}
 .art:after{content:'';position:absolute;inset:0;background:linear-gradient(155deg,#021226bb,transparent 68%),linear-gradient(#05112044,transparent 53%)}
 .night .art{filter:brightness(.76) saturate(.9)}
@@ -66,8 +63,7 @@ footer{padding:24px 0;color:#93a8c1;font-size:13px}
 }
 @media(max-width:780px){
 .bar{flex-wrap:wrap;height:auto;padding:10px 0;gap:10px}.units{margin-left:auto}.lookup{order:3;width:50%;font-size:14px;padding:8px}nav{order:2;height:44px;font-size:14px}nav button[aria-pressed=true]:after{bottom:0}
-.cards{grid-template-columns:1fr}.card{aspect-ratio:auto;height:145px;padding:12px 16px;border-radius:16px}.art{background-size:202% 265%;background-position-y:21%}.scene2 .art,.scene3 .art{background-position-y:99%}
-.symbol{width:40px}.title{margin:14px 0}.stamp{font-size:12px}.panel{padding:14px;margin-top:14px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.week{grid-template-columns:1fr}.week>div{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;font-size:15px}.week svg{margin:0;width:29px}.switch{width:100%}.switch button{flex:1;padding:6px}.sub{font-size:12px}strong{margin-top:0;font-size:38px}
+.cards{grid-template-columns:1fr}.card{aspect-ratio:auto;height:145px;padding:12px 16px;border-radius:16px}.symbol{width:40px}.title{margin:14px 0}.stamp{font-size:12px}.panel{padding:14px;margin-top:14px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.week{grid-template-columns:1fr}.week>div{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;font-size:15px}.week svg{margin:0;width:29px}.switch{width:100%}.switch button{flex:1;padding:6px}.sub{font-size:12px}strong{margin-top:0;font-size:38px}
 }
 @media(max-width:380px){nav{gap:9px;font-size:13px}.lookup{width:48%}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}

@@ -4,7 +4,7 @@ import {Wind,Search,Cloud,CloudSun,CloudMoon,Sun,Moon,CloudRain,CloudLightning,C
 import {motion} from 'motion/react'
 import {AreaChart,Area,ResponsiveContainer,YAxis,Tooltip} from 'recharts'
 import {kindOf,labelOf} from './ambience/kind'
-import {vn,defaults,useWeather,id,save,saved,type Forecast,type Place} from './weather'
+import {vn,defaults,useWeather,id,save,saved,artOf,type Forecast,type Place} from './weather'
 import '@fontsource/be-vietnam-pro/400.css'
 import '@fontsource/be-vietnam-pro/600.css'
 import '@fontsource/be-vietnam-pro/700.css'
@@ -28,7 +28,7 @@ function Lookup({choose}:{choose:(p:Place)=>void}){
  const r=await fetch('https://geocoding-api.open-meteo.com/v1/search?language=vi&count=6&name='+encodeURIComponent(q.trim()),{signal:ctl.signal})
  if(!r.ok)throw Error()
  const list=(await r.json()).results||[]
- set(list.map((x:any)=>({name:x.name,sub:[x.admin1,x.country].filter(Boolean).join(', '),lat:x.latitude,lon:x.longitude,scene:3})))
+ set(list.map((x:any)=>({name:x.name,sub:[x.admin1,x.country].filter(Boolean).join(', '),lat:x.latitude,lon:x.longitude})))
  msg(list.length?'':'Không tìm thấy thành phố')
  }catch{if(!ctl.signal.aborted)msg('Không thể tìm kiếm. Vui lòng thử lại.')}
  },350)
@@ -85,8 +85,8 @@ function App(){
  <div className="cards">{places.map(p=>{
  const c=data[id(p)]?.current
  const [label,Icon]=conditions(c?.weather_code??0,c?.is_day)
- return <button key={id(p)} className={'card scene'+p.scene+(!c?.is_day&&c?' night':'')} aria-pressed={id(p)===id(selected)} onClick={()=>select(p)}>
- <div className="art"/>{c&&/mưa|dông/i.test(label)&&<div className="rain"/>}
+ return <button key={id(p)} className={'card'+(!c?.is_day&&c?' night':'')} aria-pressed={id(p)===id(selected)} onClick={()=>select(p)}>
+ <div className="art" style={{backgroundImage:`url(/scenes/${artOf(p)}.webp)`}}/>{c&&/mưa|dông/i.test(label)&&<div className="rain"/>}
  <div className="relative"><h3>{p.name}</h3>{p.sub&&<div className="sub">{p.sub}</div>}
  {c?<><Icon className="symbol"/><strong>{temp(c.temperature_2m)}°</strong>{label}{world&&' · '+c.time.slice(11)}</>:<div>{failed.includes(id(p))?'Chưa có dữ liệu':'Đang tải…'}</div>}</div></button>
  })}</div>
