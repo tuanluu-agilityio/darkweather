@@ -7,7 +7,9 @@ const errors=[];p.on('pageerror',e=>{errors.push(e.message);console.error(e)})
 const assert=(ok,msg)=>{if(!ok){console.error('ASSERT FAILED: '+msg);process.exitCode=1}else console.log('ok: '+msg)}
 // Review Focus 1: favorites saved by the old app have scene:3 and no art field
 await p.addInitScript(()=>{if(!sessionStorage.seeded){sessionStorage.seeded=1;localStorage.setItem('favorites',JSON.stringify([{name:'Tokyo',sub:'Nhật Bản',lat:35.68,lon:139.69,scene:3}]))}})
-p.on('requestfailed',r=>console.log(r.failure()))
+const soundReqs=[];p.on('request',r=>{if(r.url().includes('/sounds/'))soundReqs.push(r.url())})
+// Review Focus 4: one sound file is broken
+await p.route('**/sounds/rain.mp3',r=>r.fulfill({status:404}))
 const base=process.argv[2]||'http://localhost:4173'
 await p.goto(base+'/?debug')
 await p.waitForSelector('.week')
@@ -20,6 +22,13 @@ await p.waitForTimeout(300)
 assert((await art(0)).includes('/scenes/world.webp'),'old saved favorite (scene:3) renders world art')
 await p.getByText('Việt Nam',{exact:true}).click()
 await p.waitForSelector('.week')
+// sound toggle: in the header, off by default, nothing downloaded until enabled
+assert(await p.locator('header #sound').count()===1,'sound button is in the header')
+assert(await p.getAttribute('#sound','aria-pressed')==='false','sound is off on first visit')
+assert(soundReqs.length===0,'no sound file requested before enabling')
+await p.click('#sound')
+assert(await p.evaluate(()=>localStorage.getItem('ambience-sound'))==='1','sound choice is remembered')
+assert(await p.getAttribute('#sound','aria-pressed')==='true','button shows sound on')
 // page scene follows the selected place
 assert(await p.locator('.ambience-bg > .on').count()===1,'one background tint is on')
 assert(await p.locator('canvas.ambience-fx').count()===1,'weather canvas present')
@@ -27,6 +36,12 @@ assert(await p.locator('canvas.ambience-fx').count()===1,'weather canvas present
 for(let i=0;i<6;i++){await p.locator('.card').nth(i%3).click();await p.waitForTimeout(250)}
 await p.waitForTimeout(2000)
 assert(await p.evaluate(()=>window.__ambienceLayers())<=2,'rapid switching keeps <= 2 canvas layers')
+// Review Focus 3/4: after rapid switching only the last place's tracks stay audible; broken rain.mp3 does not throw
+const wanted=await p.evaluate(()=>window.__ambienceWanted())
+const levels=await p.evaluate(()=>window.__ambienceLevels())
+const audible=Object.entries(levels).filter(([,v])=>v>0.01).map(([k])=>k).sort()
+assert(JSON.stringify(audible)===JSON.stringify(wanted.filter(t=>t!=='wind'&&t!=='rain').sort()),'audible tracks match current kind '+JSON.stringify({audible,wanted}))
+assert(await p.getAttribute('#sound','aria-pressed')==='true','toggle still on after a broken file')
 await p.locator('.card').nth(1).click()
 await p.getByText('°F').click()
 await p.getByText('Mưa',{exact:true}).click()

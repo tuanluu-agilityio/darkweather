@@ -1,10 +1,13 @@
-import {useEffect,useState} from 'react'
+import {useEffect,useMemo,useState} from 'react'
 import {createRoot} from 'react-dom/client'
 import {Wind,Search,Cloud,CloudSun,CloudMoon,Sun,Moon,CloudRain,CloudLightning,CloudFog,Snowflake,Star,CloudDrizzle} from 'lucide-react'
 import {motion} from 'motion/react'
 import {AreaChart,Area,ResponsiveContainer,YAxis,Tooltip} from 'recharts'
 import {kindOf,labelOf} from './ambience/kind'
 import {Ambience} from './ambience/Ambience'
+import {AudioEngine} from './ambience/audio'
+import {mixFor} from './ambience/mix'
+import {SoundToggle} from './ambience/SoundToggle'
 import {vn,defaults,useWeather,id,save,saved,artOf,type Forecast,type Place} from './weather'
 import '@fontsource/be-vietnam-pro/400.css'
 import '@fontsource/be-vietnam-pro/600.css'
@@ -75,10 +78,13 @@ function App(){
  const d=data[id(selected)]
  const temp=(n:number)=>Math.round(f?n*1.8+32:n)
  const kind=d?kindOf(d.current.weather_code,d.current.is_day):null
+ const engine=useMemo(()=>new AudioEngine(),[])
+ useEffect(()=>{engine.setKind(kind)
+ if(import.meta.env.DEV||location.search.includes('debug'))Object.assign(window,{__ambienceLevels:()=>engine.levels(),__ambienceWanted:()=>kind?Object.keys(mixFor(kind)):[]})},[engine,kind])
  function choose(p:Place){mode(true);select(p)}
- return <><Ambience kind={kind} onThunder={()=>{}}/><header><div className="wrap bar"><div className="brand"><Wind/>DarkWeather</div>
+ return <><Ambience kind={kind} onThunder={t=>engine.thunder(t)}/><header><div className="wrap bar"><div className="brand"><Wind/>DarkWeather</div>
  <nav>{['Việt Nam','Thế giới'].map((s,i)=><button key={s} aria-pressed={world===!!i} onClick={()=>i?choose(fav[0]||defaults[0]):(mode(false),select(vn[0]))}>{s}</button>)}</nav>
- <Lookup choose={choose}/><div className="units">{['°C','°F'].map((s,i)=><button key={s} aria-pressed={f===!!i} onClick={()=>{unit(!!i);save('fahrenheit',!!i)}}>{s}</button>)}</div></div></header>
+ <Lookup choose={choose}/><SoundToggle engine={engine}/><div className="units">{['°C','°F'].map((s,i)=><button key={s} aria-pressed={f===!!i} onClick={()=>{unit(!!i);save('fahrenheit',!!i)}}>{s}</button>)}</div></div></header>
  <main className="wrap">
  <div className="title flex items-center justify-between flex-wrap gap-2"><h1>Thời tiết {world?'thế giới':'Việt Nam'}</h1>
  {world&&<button className="star flex gap-2" onClick={()=>{const list=pinned?fav.filter(p=>id(p)!==id(selected)):[selected,...fav];favorites(list);save('favorites',list);if(pinned&&list.length)select(list[0])}}><Star size={20} fill={pinned?'currentColor':'none'}/>{pinned?'Bỏ lưu':'Lưu'} {selected.name}</button>}
