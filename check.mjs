@@ -1,0 +1,23 @@
+import {chromium} from 'playwright-core'
+const b=await chromium.launch({executablePath:process.env.LOCALAPPDATA+'/ms-playwright/chromium_headless_shell-1254/chrome-headless-shell-win64/chrome-headless-shell.exe'})
+try{
+const p=await b.newPage({viewport:{width:1360,height:950},deviceScaleFactor:.6})
+p.setDefaultTimeout(15000)
+p.on('pageerror',console.error)
+p.on('requestfailed',r=>console.log(r.failure()))
+await p.goto(process.argv[2]||'http://localhost:4173')
+await p.waitForSelector('.week')
+await p.waitForTimeout(700)
+await p.screenshot({path:'check-wide.png'})
+await p.locator('.card').nth(1).click()
+await p.getByText('°F').click()
+await p.getByText('Mưa',{exact:true}).click()
+await p.setViewportSize({width:390,height:844})
+await p.screenshot({path:'check-phone.png',fullPage:true})
+console.log(await p.locator('body').innerText(),await p.evaluate(()=>document.body.scrollWidth))
+await p.locator('input').fill('Paris')
+await p.locator('.menu button').first().click()
+await p.locator('.star').click()
+await p.waitForSelector('.week')
+console.log(await p.locator('h2').first().innerText())
+}finally{await b.close()}

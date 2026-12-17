@@ -1,0 +1,76 @@
+@import "tailwindcss";
+body{background:radial-gradient(ellipse at 45% 30%,#10223a,transparent 70%),#07111f;color:#f5f8ff;font-family:"Be Vietnam Pro",sans-serif;min-height:100vh}
+.wrap{width:min(94%,1390px);margin:auto}
+button{cursor:pointer}
+header{border-bottom:1px solid #294059;background:#081320}
+.bar,.brand,nav,.units,.switch{display:flex;align-items:center}
+.bar{height:72px;gap:32px}
+.brand{font-size:25px;gap:10px;font-weight:600;letter-spacing:-1px}
+.brand svg,.star,a,p button,.units [aria-pressed=true],nav [aria-pressed=true]{color:#54f7d0}
+.brand svg{width:44px;height:44px}
+nav{height:100%;gap:28px;font-weight:600}
+nav button{height:100%;position:relative}
+nav button[aria-pressed=true]:after{content:"";position:absolute;bottom:4px;left:0;right:0;height:4px;background:currentColor;border-radius:4px}
+.lookup{margin-left:auto;width:min(28vw,340px);position:relative;border:1px solid #50657e;background:#101f31;padding:10px 16px;border-radius:12px}
+input{outline:none;width:90%}
+.lookup:focus-within{border-color:#54f7d0}
+.menu{position:absolute;top:110%;left:0;background:#132640;width:100%;z-index:5;padding:10px;border-radius:12px;box-shadow:0 8px 22px #0006}
+.menu button{display:block;text-align:left;padding:10px;width:100%}
+.menu button:hover{background:#233957}
+.units{gap:12px;font-size:19px;font-weight:600}
+.units button+button{border-left:1px solid #526179;padding-left:12px}
+.title{margin:21px 0 18px}
+h1,h2,h3{font-weight:700;letter-spacing:-.035em;line-height:1.3}
+h1{font-size:clamp(26px,2.7vw,40px)}
+h2{font-size:clamp(21px,2vw,29px)}
+.stamp{font-size:14px;color:#cad7e7}
+.stamp:before{content:'';display:inline-block;background:#5bffd4;width:10px;height:10px;border-radius:50%;box-shadow:0 0 14px #4ffad2;margin-right:10px}
+.cards,.week{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{position:relative;overflow:hidden;border-radius:22px;text-align:left;display:flex;align-items:start;padding:5%;aspect-ratio:1.42;min-width:0;text-shadow:0 2px 8px #00132a99;font-size:clamp(15px,1.4vw,22px);font-weight:600}
+.card[aria-pressed=true]{outline:3px solid #54f7d0;outline-offset:-3px}
+.art,.rain{position:absolute;inset:0}
+.art{background-image:url(/scenes.png);background-size:202% auto;background-position:0 12%;transition:transform .6s}
+.scene1 .art{background-position:100% 12%}
+.scene2 .art{background-position:0 89%}
+.scene3 .art{background-position:100% 89%}
+.card:hover .art{transform:scale(1.04)}
+.art:after{content:'';position:absolute;inset:0;background:linear-gradient(155deg,#021226bb,transparent 68%),linear-gradient(#05112044,transparent 53%)}
+.night .art{filter:brightness(.76) saturate(.9)}
+.rain{background:repeating-linear-gradient(108deg,transparent 0 18px,#fff2 19px,transparent 20px 48px);mask-image:linear-gradient(#0006,transparent);animation:fall 1s infinite linear}
+@keyframes fall{to{transform:translateY(155px)}}
+.card .relative{width:100%}
+h3{font-size:clamp(20px,2.35vw,36px);max-width:83%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sub{font-size:.78em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80%}
+.symbol{position:absolute;right:0;top:0;width:14%;height:auto;stroke-width:1.6;animation:float 5s ease-in-out infinite alternate}
+@keyframes float{to{transform:translateY(6px)}}
+strong{display:block;font-size:clamp(42px,4.9vw,74px);line-height:1.13;margin-top:6px}
+.panel,.week>div{background:linear-gradient(135deg,#0e1c2e,#091626);border:1px solid #2b425d;border-radius:18px}
+.panel{margin-top:22px;padding:16px 24px 12px}
+.switch{padding:3px;border:1px solid #435978;border-radius:14px}
+.switch button{padding:6px 22px;font-size:15px;font-weight:600;border-radius:10px}
+.switch [aria-pressed=true]{background:#54f7d0;color:#071421}
+.scroll{overflow-x:auto;scrollbar-width:thin}
+.graph{min-width:680px;padding-top:6px}
+.plot{margin:0 calc(6.25% - 10px)}
+.hours,.stats{display:flex;text-align:center;font-size:14px;color:#dae5f6}
+.hours>div{flex:1}
+.hours svg,.week svg{margin:5px auto}
+.stats{border-top:1px solid #223750;justify-content:space-evenly;margin-top:14px;padding-top:12px}
+.week{grid-template-columns:repeat(7,1fr);gap:12px;text-align:center;font-weight:600}
+.week>div{padding:14px 4px;border-radius:14px}
+.week svg{margin:10px auto;color:#ffda61}
+.week small{color:#b9c8dd;border-left:1px solid #526179;padding-left:9px;margin-left:4px;font-weight:400}
+footer{padding:24px 0;color:#93a8c1;font-size:13px}
+@media(max-width:970px){
+.bar{gap:16px}.brand{font-size:20px}nav{gap:14px}.cards{gap:10px}.card{aspect-ratio:1.16}.week{font-size:13px;gap:6px}
+}
+@media(max-width:780px){
+.bar{flex-wrap:wrap;height:auto;padding:10px 0;gap:10px}.units{margin-left:auto}.lookup{order:3;width:50%;font-size:14px;padding:8px}nav{order:2;height:44px;font-size:14px}nav button[aria-pressed=true]:after{bottom:0}
+.cards{grid-template-columns:1fr}.card{aspect-ratio:auto;height:145px;padding:12px 16px;border-radius:16px}.art{background-size:202% 265%;background-position-y:21%}.scene2 .art,.scene3 .art{background-position-y:99%}
+.symbol{width:40px}.title{margin:14px 0}.stamp{font-size:12px}.panel{padding:14px;margin-top:14px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}.week{grid-template-columns:1fr}.week>div{display:flex;align-items:center;justify-content:space-between;padding:8px 16px;font-size:15px}.week svg{margin:0;width:29px}.switch{width:100%}.switch button{flex:1;padding:6px}.sub{font-size:12px}strong{margin-top:0;font-size:38px}
+}
+@media(max-width:380px){nav{gap:9px;font-size:13px}.lookup{width:48%}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.card[aria-pressed=true]::after{content:"";position:absolute;inset:0;border:3px solid #54f7d0;border-radius:inherit;pointer-events:none}
+@media(max-width:780px){.art:after{background:linear-gradient(100deg,#031226ba,transparent 85%)}.week>div{display:grid;grid-template-columns:1fr auto 1fr;text-align:left}.week span{text-align:right}.menu{width: min(85vw,330px);right:0;left:auto}}
+@media(min-width:781px){.graph{min-width:720px}}
