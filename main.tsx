@@ -3,21 +3,18 @@ import {createRoot} from 'react-dom/client'
 import {Wind,Search,Cloud,CloudSun,CloudMoon,Sun,Moon,CloudRain,CloudLightning,CloudFog,Snowflake,Star,CloudDrizzle} from 'lucide-react'
 import {motion} from 'motion/react'
 import {AreaChart,Area,ResponsiveContainer,YAxis,Tooltip} from 'recharts'
+import {kindOf,labelOf} from './ambience/kind'
 import {vn,defaults,useWeather,id,save,saved,type Forecast,type Place} from './weather'
 import '@fontsource/be-vietnam-pro/400.css'
 import '@fontsource/be-vietnam-pro/600.css'
 import '@fontsource/be-vietnam-pro/700.css'
 import './style.css'
 
-function conditions(c:number,day=1){
- if(c>=95)return ['Dông',CloudLightning] as const
- if(c>=85||c>=71&&c<=77)return ['Tuyết',Snowflake] as const
- if(c>=61)return [c===61||c===80?'Mưa nhẹ':'Có mưa',CloudRain] as const
- if(c>=51)return ['Mưa phùn',CloudDrizzle] as const
- if(c>=45)return ['Sương mù',CloudFog] as const
- if(c===3)return ['Nhiều mây',Cloud] as const
- if(c)return ['Có mây',day?CloudSun:CloudMoon] as const
- return [day?'Trời nắng':'Trời quang',day?Sun:Moon] as const
+const icons={sunny:Sun,night:Moon,cloudy:CloudSun,cloudynight:CloudMoon,drizzle:CloudDrizzle,rain:CloudRain,heavy:CloudRain,storm:CloudLightning,fog:CloudFog}
+function conditions(c:number,day:number|boolean=1){
+ const k=kindOf(c,day)
+ const Icon=(c>=71&&c<=77)||c===85||c===86?Snowflake:c===3?Cloud:icons[k]
+ return [labelOf(c,day),Icon] as const
 }
 function Lookup({choose}:{choose:(p:Place)=>void}){
  const [q,query]=useState(''),[results,set]=useState<Place[]>([]),[message,msg]=useState('')
