@@ -11,3 +11,13 @@ if [ -f public/scenes.png ]; then
     i=$((i + 1))
   done
 fi
+# --- ambient loops: CC0 sources (see public/sounds/SOURCES.txt) -> mp3 96k, each <= 1.1 MB
+SRC=${SOUND_SRC:-public/proto-sounds}
+if [ -d "$SRC" ]; then
+  mkdir -p public/sounds
+  ffmpeg -loglevel error -y -i "$SRC/birds.ogg" -b:a 88k -ac 2 public/sounds/birds.mp3
+  ffmpeg -loglevel error -y -i "$SRC/rain.ogg" -ac 2 -b:a 96k public/sounds/rain.mp3
+  ffmpeg -loglevel error -y -i "$SRC/crickets.mp3" -ac 2 -b:a 96k public/sounds/crickets.mp3
+  # storm: best 60 s (includes the thunder ~20 s in) with a 2 s fade at both ends so the loop seam is soft
+  ffmpeg -loglevel error -y -i "$SRC/storm.ogg" -ss 5 -t 60 -af "afade=t=in:d=2,afade=t=out:st=58:d=2" -ac 2 -b:a 96k public/sounds/storm.mp3
+fi
