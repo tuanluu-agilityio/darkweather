@@ -80,7 +80,7 @@ function App(){
  const kind=d?kindOf(d.current.weather_code,d.current.is_day):null
  const engine=useMemo(()=>new AudioEngine(),[])
  useEffect(()=>{engine.setKind(kind)
- if(import.meta.env.DEV||location.search.includes('debug'))Object.assign(window,{__ambienceLevels:()=>engine.levels(),__ambienceWanted:()=>kind?Object.keys(mixFor(kind)):[]})},[engine,kind])
+ if(import.meta.env.DEV||location.search.includes('debug'))Object.assign(window,{__ambienceLevels:()=>engine.levels(),__ambienceWanted:()=>kind?Object.keys(mixFor(kind)):[],__wx:()=>places.map(p=>{const c=data[id(p)]?.current;return c?kindOf(c.weather_code,c.is_day):undefined})})},[engine,kind,places,data])
  function choose(p:Place){mode(true);select(p)}
  return <><Ambience kind={kind} onThunder={t=>engine.thunder(t)}/><header><div className="wrap bar"><div className="brand"><Wind/>DarkWeather</div>
  <nav>{['Việt Nam','Thế giới'].map((s,i)=><button key={s} aria-pressed={world===!!i} onClick={()=>i?choose(fav[0]||defaults[0]):(mode(false),select(vn[0]))}>{s}</button>)}</nav>
@@ -93,8 +93,8 @@ function App(){
  <div className="cards">{places.map(p=>{
  const c=data[id(p)]?.current
  const [label,Icon]=conditions(c?.weather_code??0,c?.is_day)
- return <button key={id(p)} className={'card'+(!c?.is_day&&c?' night':'')} aria-pressed={id(p)===id(selected)} onClick={()=>select(p)}>
- <div className="art" style={{backgroundImage:`url(/scenes/${artOf(p)}.webp)`}}/>{c&&/mưa|dông/i.test(label)&&<div className="rain"/>}
+ return <button key={id(p)} className="card" data-wx={c?kindOf(c.weather_code,c.is_day):undefined} aria-pressed={id(p)===id(selected)} onClick={()=>select(p)}>
+ <div className="art" style={{backgroundImage:`url(/scenes/${artOf(p)}.webp)`}}/><div className="wx-over"/>
  <div className="relative"><h3>{p.name}</h3>{p.sub&&<div className="sub">{p.sub}</div>}
  {c?<><Icon className="symbol"/><strong>{temp(c.temperature_2m)}°</strong>{label}{world&&' · '+c.time.slice(11)}</>:<div>{failed.includes(id(p))?'Chưa có dữ liệu':'Đang tải…'}</div>}</div></button>
  })}</div>

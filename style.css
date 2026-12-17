@@ -28,13 +28,10 @@ h2{font-size:clamp(21px,2vw,29px)}
 .cards,.week{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .card{position:relative;overflow:hidden;border-radius:22px;text-align:left;display:flex;align-items:start;padding:5%;aspect-ratio:1.42;min-width:0;text-shadow:0 2px 8px #00132a99;font-size:clamp(15px,1.4vw,22px);font-weight:600}
 .card[aria-pressed=true]{outline:3px solid #54f7d0;outline-offset:-3px}
-.art,.rain{position:absolute;inset:0}
+.art{position:absolute;inset:0}
 .art{background-size:cover;background-position:center;transition:transform .6s}
 .card:hover .art{transform:scale(1.04)}
 .art:after{content:'';position:absolute;inset:0;background:linear-gradient(155deg,#021226bb,transparent 68%),linear-gradient(#05112044,transparent 53%)}
-.night .art{filter:brightness(.76) saturate(.9)}
-.rain{background:repeating-linear-gradient(108deg,transparent 0 18px,#fff2 19px,transparent 20px 48px);mask-image:linear-gradient(#0006,transparent);animation:fall 1s infinite linear}
-@keyframes fall{to{transform:translateY(155px)}}
 .card .relative{width:100%}
 h3{font-size:clamp(20px,2.35vw,36px);max-width:83%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .sub{font-size:.78em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80%}
