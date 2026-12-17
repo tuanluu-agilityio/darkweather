@@ -1,6 +1,6 @@
 import type {Kind} from './kind'
 
-/** Canvas scene layers, ported from the approved prototype (proto/fx.js) with the same numbers. */
+/** Canvas scene layers, ported from the approved prototype (proto/fx.js in commit 6127f54) with the same numbers. */
 export type SceneLayerConfig =
   | {type: 'rain'; count: number; speed: number; wind: number; len: number; alpha: number}
   | {type: 'cloud'; count: number; band: number; speed: number; color: string; alpha: number}

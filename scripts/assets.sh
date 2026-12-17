@@ -12,7 +12,7 @@ if [ -f public/scenes.png ]; then
   done
 fi
 # --- ambient loops: CC0 sources (see public/sounds/SOURCES.txt) -> mp3 96k, each <= 1.1 MB
-SRC=${SOUND_SRC:-public/proto-sounds}
+SRC=${SOUND_SRC:-sound-src}  # originals: git show 6127f54:public/proto-sounds/<file>
 if [ -d "$SRC" ]; then
   mkdir -p public/sounds
   ffmpeg -loglevel error -y -i "$SRC/birds.ogg" -b:a 88k -ac 2 public/sounds/birds.mp3

@@ -1,4 +1,4 @@
-/* Full-page weather (ported from proto/fx.css) */
+/* Full-page weather (ported from the approved prototype, proto/fx.css in commit 6127f54) */
 .ambience-bg{position:fixed;inset:0;z-index:-1;pointer-events:none}
 .ambience-bg>div{position:absolute;inset:0;opacity:0;transition:opacity 2s ease}
 .ambience-bg>.on{opacity:1}
